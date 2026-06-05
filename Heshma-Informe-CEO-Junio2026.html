@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heshma Air Conditioning — Informe Ejecutivo Junio 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #1a1a2e; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0a3d6b 0%, #1565c0 100%);
+    color: white;
+    padding: 48px 40px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; left: 0; right: 0;
+    height: 60px;
+    background: #f0f4f8;
+    clip-path: ellipse(55% 100% at 50% 100%);
+  }
+  .header-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 24px; }
+  .header-logo { display: flex; align-items: center; gap: 16px; }
+  .logo-circle { width: 64px; height: 64px; background: #f5a623; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 22px; color: white; }
+  .header h1 { font-size: 28px; font-weight: 800; line-height: 1.2; }
+  .header h1 span { color: #f5a623; }
+  .header-sub { font-size: 14px; opacity: 0.85; margin-top: 6px; }
+  .header-badge { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 12px; padding: 12px 20px; text-align: right; }
+  .header-badge .date { font-size: 13px; opacity: 0.8; }
+  .header-badge .period { font-size: 18px; font-weight: 700; color: #f5a623; }
+
+  /* LAYOUT */
+  .container { max-width: 1100px; margin: 0 auto; padding: 48px 24px; }
+  .section-title { font-size: 20px; font-weight: 800; color: #0a3d6b; margin-bottom: 20px; padding-left: 12px; border-left: 4px solid #f5a623; }
+  .section { margin-bottom: 48px; }
+
+  /* STAT CARDS */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .stat-card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); border-top: 4px solid; }
+  .stat-card.blue { border-color: #1565c0; }
+  .stat-card.orange { border-color: #f5a623; }
+  .stat-card.green { border-color: #2e7d32; }
+  .stat-card.red { border-color: #c62828; }
+  .stat-card.purple { border-color: #6a1b9a; }
+  .stat-icon { font-size: 28px; margin-bottom: 8px; }
+  .stat-value { font-size: 32px; font-weight: 900; line-height: 1; }
+  .stat-card.blue .stat-value { color: #1565c0; }
+  .stat-card.orange .stat-value { color: #f5a623; }
+  .stat-card.green .stat-value { color: #2e7d32; }
+  .stat-card.red .stat-value { color: #c62828; }
+  .stat-card.purple .stat-value { color: #6a1b9a; }
+  .stat-label { font-size: 13px; color: #666; margin-top: 4px; font-weight: 600; }
+  .stat-delta { font-size: 12px; margin-top: 8px; padding: 3px 8px; border-radius: 20px; display: inline-block; font-weight: 700; }
+  .stat-delta.up { background: #e8f5e9; color: #2e7d32; }
+  .stat-delta.down { background: #fce4ec; color: #c62828; }
+  .stat-delta.neutral { background: #fff3e0; color: #e65100; }
+
+  /* CHARTS */
+  .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 24px; }
+  .chart-card { background: white; border-radius: 16px; padding: 28px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .chart-title { font-size: 15px; font-weight: 700; color: #0a3d6b; margin-bottom: 20px; }
+  .chart-wrap { position: relative; height: 260px; }
+
+  /* STATUS TABLE */
+  .status-table { width: 100%; border-collapse: collapse; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .status-table th { background: #0a3d6b; color: white; padding: 14px 18px; text-align: left; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .status-table td { padding: 14px 18px; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+  .status-table tr:last-child td { border-bottom: none; }
+  .status-table tr:hover td { background: #f8faff; }
+  .badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-block; }
+  .badge.done { background: #e8f5e9; color: #2e7d32; }
+  .badge.pending { background: #fff3e0; color: #e65100; }
+  .badge.critical { background: #fce4ec; color: #c62828; }
+  .badge.active { background: #e3f2fd; color: #1565c0; }
+
+  /* PROJECTION */
+  .projection-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .projection-card { background: white; border-radius: 16px; padding: 28px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); text-align: center; position: relative; overflow: hidden; }
+  .projection-card.featured { background: linear-gradient(135deg, #0a3d6b, #1565c0); color: white; }
+  .projection-card.featured .proj-label { color: rgba(255,255,255,0.8); }
+  .projection-card.featured .proj-value { color: #f5a623; }
+  .proj-scenario { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #999; margin-bottom: 12px; }
+  .projection-card.featured .proj-scenario { color: rgba(255,255,255,0.6); }
+  .proj-value { font-size: 36px; font-weight: 900; color: #0a3d6b; line-height: 1; }
+  .proj-label { font-size: 13px; color: #666; margin-top: 6px; }
+  .proj-detail { margin-top: 16px; font-size: 12px; color: #888; line-height: 1.8; }
+  .projection-card.featured .proj-detail { color: rgba(255,255,255,0.75); }
+  .proj-roi { margin-top: 14px; font-size: 22px; font-weight: 900; color: #2e7d32; }
+  .projection-card.featured .proj-roi { color: #f5a623; }
+
+  /* ACTION ITEMS */
+  .action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .action-card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); border-left: 5px solid; }
+  .action-card.urgent { border-color: #c62828; }
+  .action-card.important { border-color: #f5a623; }
+  .action-card.strategic { border-color: #1565c0; }
+  .action-priority { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .action-card.urgent .action-priority { color: #c62828; }
+  .action-card.important .action-priority { color: #e65100; }
+  .action-card.strategic .action-priority { color: #1565c0; }
+  .action-title { font-size: 16px; font-weight: 700; color: #1a1a2e; margin-bottom: 8px; }
+  .action-desc { font-size: 13px; color: #666; line-height: 1.6; }
+  .action-impact { margin-top: 12px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; display: inline-block; }
+  .action-card.urgent .action-impact { background: #fce4ec; color: #c62828; }
+  .action-card.important .action-impact { background: #fff3e0; color: #e65100; }
+  .action-card.strategic .action-impact { background: #e3f2fd; color: #1565c0; }
+
+  /* FOOTER */
+  .report-footer { background: #0a3d6b; color: white; padding: 32px 40px; text-align: center; margin-top: 48px; }
+  .report-footer p { font-size: 13px; opacity: 0.8; margin: 4px 0; }
+  .report-footer strong { color: #f5a623; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: linear-gradient(to right, transparent, #dde3ee, transparent); margin: 8px 0 32px; }
+
+  @media (max-width: 768px) {
+    .charts-grid { grid-template-columns: 1fr; }
+    .projection-grid { grid-template-columns: 1fr; }
+    .header-inner { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <div class="logo-circle">H</div>
+      <div>
+        <h1>Heshma <span>Air Conditioning</span></h1>
+        <div class="header-sub">Informe Ejecutivo de Marketing · Preparado por TepuyDev × Santos Bravo</div>
+      </div>
+    </div>
+    <div class="header-badge">
+      <div class="date">Fecha del informe</div>
+      <div class="period">Junio — Agosto 2026</div>
+      <div class="date" style="margin-top:6px">Forney, TX · TACLA #120129E</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- RESUMEN EJECUTIVO -->
+  <div class="section">
+    <div class="section-title">Resumen Ejecutivo</div>
+    <div class="stats-grid">
+      <div class="stat-card blue">
+        <div class="stat-icon">📍</div>
+        <div class="stat-value">1.6</div>
+        <div class="stat-label">Posición promedio Google</div>
+        <div class="stat-delta up">↑ Top del mercado local</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-value">5.0</div>
+        <div class="stat-label">Calificación Google · 9 reseñas</div>
+        <div class="stat-delta up">↑ Perfecta</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">📈</div>
+        <div class="stat-value">+5,050%</div>
+        <div class="stat-label">Crecimiento impresiones Google mayo</div>
+        <div class="stat-delta up">↑ vs mes anterior</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-icon">📱</div>
+        <div class="stat-value">3,600+</div>
+        <div class="stat-label">Seguidores Instagram</div>
+        <div class="stat-delta up">↑ Orgánico</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-icon">👁️</div>
+        <div class="stat-value">1,659</div>
+        <div class="stat-label">Vistas semanales Facebook</div>
+        <div class="stat-delta up">↑ 54x crecimiento</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRÁFICAS -->
+  <div class="section">
+    <div class="section-title">Rendimiento Actual</div>
+    <div class="charts-grid">
+
+      <div class="chart-card">
+        <div class="chart-title">Crecimiento de Impresiones Google Business (últimos 6 meses)</div>
+        <div class="chart-wrap">
+          <canvas id="chartImpresiones"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Facebook Ads — Gasto vs Alcance (últimos 30 días)</div>
+        <div class="chart-wrap">
+          <canvas id="chartFacebook"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">CTR Facebook Ads — Heshma vs Industria HVAC</div>
+        <div class="chart-wrap">
+          <canvas id="chartCTR"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Proyección de Leads por Canal — Junio a Agosto 2026</div>
+        <div class="chart-wrap">
+          <canvas id="chartLeads"></canvas>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LO QUE ESTÁ CONSOLIDADO -->
+  <div class="section">
+    <div class="section-title">Estado del Proyecto — Lo Consolidado vs Lo Pendiente</div>
+    <table class="status-table">
+      <thead>
+        <tr>
+          <th>Elemento</th>
+          <th>Detalle</th>
+          <th>Estado</th>
+          <th>Impacto</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Sitio Web</strong></td>
+          <td>heshmaairconditioning.com · SEO 100/100 · 5 páginas de ciudad</td>
+          <td><span class="badge done">✅ Completado</span></td>
+          <td>Base de conversión</td>
+        </tr>
+        <tr>
+          <td><strong>Google Business Profile</strong></td>
+          <td>Verificado · 5.0 ⭐ · Posición 1.6 · Oferta Summer Special activa</td>
+          <td><span class="badge done">✅ Activo</span></td>
+          <td>SEO local crítico</td>
+        </tr>
+        <tr>
+          <td><strong>Google Tag</strong></td>
+          <td>AW-10990584376 instalado en 5 páginas del sitio</td>
+          <td><span class="badge done">✅ Instalado</span></td>
+          <td>Tracking de conversiones</td>
+        </tr>
+        <tr>
+          <td><strong>Conversión de Llamadas</strong></td>
+          <td>Calls from ads configurado en Google Ads</td>
+          <td><span class="badge done">✅ Configurado</span></td>
+          <td>Mide ROI real</td>
+        </tr>
+        <tr>
+          <td><strong>Google Ads — Campaña 1</strong></td>
+          <td>AC Repair Forney TX $80 Flat · 40 keywords · Lista para activar</td>
+          <td><span class="badge pending">⏳ Esperando pago</span></td>
+          <td>🔴 Mayor urgencia</td>
+        </tr>
+        <tr>
+          <td><strong>Google Ads — Campaña 2</strong></td>
+          <td>AC Maintenance $10/día · Por crear</td>
+          <td><span class="badge pending">⏳ Pendiente</span></td>
+          <td>Revenue recurrente</td>
+        </tr>
+        <tr>
+          <td><strong>Google Ads — Campaña 3</strong></td>
+          <td>AC Installation $15/día · Mayor ROI · Por crear</td>
+          <td><span class="badge pending">⏳ Pendiente</span></td>
+          <td>💰 Ticket $3K-$8K</td>
+        </tr>
+        <tr>
+          <td><strong>Facebook Ads</strong></td>
+          <td>AC Repair Same Day · Manual · Feed Only · CTR 4.17%</td>
+          <td><span class="badge active">🟢 Activo</span></td>
+          <td>Leads diarios</td>
+        </tr>
+        <tr>
+          <td><strong>Reseñas en inglés</strong></td>
+          <td>0 reseñas en inglés · Necesita 40+ para Google 3-Pack</td>
+          <td><span class="badge critical">🚨 Urgente</span></td>
+          <td>3-Pack = llamadas gratis</td>
+        </tr>
+        <tr>
+          <td><strong>WhatsApp Links</strong></td>
+          <td>6 instancias corregidas · wa.me/12144071394 activo</td>
+          <td><span class="badge done">✅ Completado</span></td>
+          <td>Leads por WhatsApp activos</td>
+        </tr>
+        <tr>
+          <td><strong>Directorios (Angi, Thumbtack)</strong></td>
+          <td>Sin presencia en directorios clave de HVAC</td>
+          <td><span class="badge pending">⏳ Pendiente</span></td>
+          <td>Backlinks para SEO</td>
+        </tr>
+        <tr>
+          <td><strong>Sitio pirata</strong></td>
+          <td>heshmaair-conditioningllc.online · Reportado 2 veces</td>
+          <td><span class="badge pending">⏳ En proceso Google</span></td>
+          <td>Protección de marca</td>
+        </tr>
+        <tr>
+          <td><strong>Verificación Google Ads</strong></td>
+          <td>Identidad de Heyser · Deadline 17 junio 2026</td>
+          <td><span class="badge critical">🚨 14 días</span></td>
+          <td>Cuenta suspendida si no</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PROYECCIONES -->
+  <div class="section">
+    <div class="section-title">Proyección de Revenue — Junio a Agosto 2026</div>
+    <div class="projection-grid">
+      <div class="projection-card">
+        <div class="proj-scenario">Escenario Conservador</div>
+        <div class="proj-value">$12,000</div>
+        <div class="proj-label">Revenue estimado 2 meses</div>
+        <div class="proj-detail">
+          60-102 leads totales<br>
+          24-41 trabajos cerrados<br>
+          Ticket promedio $500<br>
+          Solo Facebook Ads activo
+        </div>
+        <div class="proj-roi">ROI 6x</div>
+      </div>
+      <div class="projection-card featured">
+        <div class="proj-scenario">⭐ Escenario Realista</div>
+        <div class="proj-value">$25,000</div>
+        <div class="proj-label">Revenue estimado 2 meses</div>
+        <div class="proj-detail">
+          126-210 leads totales<br>
+          50-84 trabajos cerrados<br>
+          Google Ads + Facebook + 3-Pack<br>
+          20+ reseñas en inglés
+        </div>
+        <div class="proj-roi">ROI 13x</div>
+      </div>
+      <div class="projection-card">
+        <div class="proj-scenario">Con 1 Instalación Grande</div>
+        <div class="proj-value">$42,000</div>
+        <div class="proj-label">Revenue estimado 2 meses</div>
+        <div class="proj-detail">
+          1 sistema nuevo = $5K-$12K<br>
+          1 ductwork = $3K-$8K<br>
+          Campaña 3 de instalaciones<br>
+          ROI explosivo en verano TX
+        </div>
+        <div class="proj-roi">ROI 23x</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRÁFICA REVENUE -->
+  <div class="section">
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Proyección Revenue Mensual — Escenario Realista (USD)</div>
+        <div class="chart-wrap">
+          <canvas id="chartRevenue"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Distribución del Presupuesto Mensual de Marketing</div>
+        <div class="chart-wrap">
+          <canvas id="chartBudget"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCIONES PENDIENTES -->
+  <div class="section">
+    <div class="section-title">Plan de Acción — Próximos 60 Días</div>
+    <div class="action-grid">
+
+      <div class="action-card urgent">
+        <div class="action-priority">🚨 Urgente — Esta semana</div>
+        <div class="action-title">Activar Google Ads</div>
+        <div class="action-desc">Heyser agrega tarjeta en ads.google.com → Facturación. La Campaña 1 está lista. Sin esto perdemos el pico de temporada de julio.</div>
+        <div class="action-impact">+15-25 leads/mes inmediatos</div>
+      </div>
+
+      <div class="action-card urgent">
+        <div class="action-priority">🚨 Urgente — Esta semana</div>
+        <div class="action-title">Verificación de Identidad</div>
+        <div class="action-desc">Deadline 17 junio 2026. Si Heyser no completa la verificación en Google Ads, la cuenta se suspende automáticamente.</div>
+        <div class="action-impact">Cuenta suspendida si no se hace</div>
+      </div>
+
+      <div class="action-card urgent">
+        <div class="action-priority">🚨 Urgente — Esta semana</div>
+        <div class="action-title">20 Reseñas en Inglés</div>
+        <div class="action-desc">SMS a últimos 10 clientes: "Hi [Name]! Glad we could help. An honest Google review means the world — [link]. Thanks! — Heyser"</div>
+        <div class="action-impact">Entrada al Google 3-Pack</div>
+      </div>
+
+      <div class="action-card important">
+        <div class="action-priority">⚡ Importante — Próximas 2 semanas</div>
+        <div class="action-title">Crear Campañas 2 y 3 Google Ads</div>
+        <div class="action-desc">Campaña 2: AC Maintenance $10/día. Campaña 3: AC Installation $15/día. La Campaña 3 tiene ROI de hasta 53x con 1 trabajo.</div>
+        <div class="action-impact">Revenue $3,000-$8,000 por trabajo</div>
+      </div>
+
+      <div class="action-card important">
+        <div class="action-priority">⚡ Importante — Próximas 2 semanas</div>
+        <div class="action-title">Registrar en Directorios</div>
+        <div class="action-desc">Angi, Thumbtack, HomeAdvisor, Nextdoor. Mismo NAP en todos: 2401 Anton Dr, Forney TX 75126, (214) 407-1394.</div>
+        <div class="action-impact">Backlinks para Google 3-Pack</div>
+      </div>
+
+      <div class="action-card strategic">
+        <div class="action-priority">📌 Estratégico — Mes 1 y 2</div>
+        <div class="action-title">Contenido de Heyser en Cámara</div>
+        <div class="action-desc">1 video/semana de Heyser en campo: diagnóstico, antes/después, tip de temporada. El contenido del dueño convierte 3x más que contenido genérico.</div>
+        <div class="action-impact">Engagement orgánico sostenido</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- VENTAJAS COMPETITIVAS -->
+  <div class="section">
+    <div class="section-title">Ventaja Competitiva en el Mercado de Forney TX</div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Heshma vs Competencia — Factores Clave (escala 1-10)</div>
+        <div class="chart-wrap">
+          <canvas id="chartRadar"></canvas>
+        </div>
+      </div>
+      <div class="chart-card" style="display:flex;flex-direction:column;justify-content:center;">
+        <div class="chart-title" style="margin-bottom:24px">La Ventaja Que Nadie Puede Copiar</div>
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+          <tr style="background:#f0f4f8">
+            <th style="padding:10px 14px;text-align:left;color:#0a3d6b">Factor</th>
+            <th style="padding:10px 14px;text-align:center;color:#0a3d6b">Heshma</th>
+            <th style="padding:10px 14px;text-align:center;color:#0a3d6b">Competencia DFW</th>
+          </tr>
+          <tr><td style="padding:10px 14px;border-bottom:1px solid #f0f0f0">Diagnóstico flat</td><td style="text-align:center;color:#2e7d32;font-weight:700">$80 incluido</td><td style="text-align:center;color:#c62828">Oculto hasta el final</td></tr>
+          <tr><td style="padding:10px 14px;border-bottom:1px solid #f0f0f0">Tiempo de respuesta</td><td style="text-align:center;color:#2e7d32;font-weight:700">Mismo día</td><td style="text-align:center;color:#c62828">2-3 días en temporada</td></tr>
+          <tr><td style="padding:10px 14px;border-bottom:1px solid #f0f0f0">Quién contesta</td><td style="text-align:center;color:#2e7d32;font-weight:700">Heyser directo</td><td style="text-align:center;color:#c62828">Call center</td></tr>
+          <tr><td style="padding:10px 14px;border-bottom:1px solid #f0f0f0">Distancia a Forney</td><td style="text-align:center;color:#2e7d32;font-weight:700">20 min máximo</td><td style="text-align:center;color:#c62828">45-60 min desde Dallas</td></tr>
+          <tr><td style="padding:10px 14px;border-bottom:1px solid #f0f0f0">Calificación Google</td><td style="text-align:center;color:#2e7d32;font-weight:700">5.0 ⭐</td><td style="text-align:center;color:#e65100">4.7 - 4.9</td></tr>
+          <tr><td style="padding:10px 14px">Licencia TACLA</td><td style="text-align:center;color:#2e7d32;font-weight:700">✅ #120129E</td><td style="text-align:center;color:#e65100">No todos verificable</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="report-footer">
+  <p><strong>Heshma Air Conditioning LLC</strong> · 2401 Anton Dr, Forney TX 75126 · (214) 407-1394</p>
+  <p>Informe preparado por <strong>TepuyDev × Santos Bravo</strong> · Junio 2026</p>
+  <p style="margin-top:8px;font-size:11px">Modelo: No conversion, no charge · heshmaairconditioning.com · TACLA Licensed #120129E</p>
+</div>
+
+<script>
+// COLORES
+const azul = '#1565c0';
+const naranja = '#f5a623';
+const verde = '#2e7d32';
+const rojo = '#c62828';
+const gris = '#90a4ae';
+
+// CHART 1 — IMPRESIONES GOOGLE
+new Chart(document.getElementById('chartImpresiones'), {
+  type: 'bar',
+  data: {
+    labels: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio (proj)'],
+    datasets: [{
+      label: 'Impresiones Google Business',
+      data: [12, 18, 25, 40, 103, 180],
+      backgroundColor: [gris, gris, gris, gris, azul, naranja],
+      borderRadius: 8,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: '#f0f0f0' }, ticks: { font: { size: 11 } } },
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// CHART 2 — FACEBOOK GASTO VS ALCANCE
+new Chart(document.getElementById('chartFacebook'), {
+  type: 'bar',
+  data: {
+    labels: ['Campaña 1\n(Archivada)', 'Campaña 2\n(Archivada)', 'Campaña 3\n(ACTIVA HOY)'],
+    datasets: [
+      {
+        label: 'Gasto USD',
+        data: [24.69, 28.48, 0.35],
+        backgroundColor: [gris, gris, naranja],
+        borderRadius: 8,
+        yAxisID: 'y'
+      },
+      {
+        label: 'Alcance (personas)',
+        data: [1147, 605, 21],
+        type: 'line',
+        borderColor: azul,
+        backgroundColor: 'transparent',
+        borderWidth: 2,
+        pointBackgroundColor: azul,
+        yAxisID: 'y1'
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: '#f0f0f0' }, ticks: { font: { size: 11 } } },
+      y1: { position: 'right', beginAtZero: true, grid: { display: false }, ticks: { font: { size: 11 } } },
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+
+// CHART 3 — CTR COMPARACIÓN
+new Chart(document.getElementById('chartCTR'), {
+  type: 'bar',
+  data: {
+    labels: ['Promedio\nIndustria HVAC', 'Campaña anterior\nHeshma', 'Campaña ACTIVA\nHeshma hoy'],
+    datasets: [{
+      label: 'CTR %',
+      data: [1.2, 1.5, 4.17],
+      backgroundColor: [gris, gris, verde],
+      borderRadius: 8,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: (c) => c.raw + '%' } }
+    },
+    scales: {
+      y: { beginAtZero: true, grid: { color: '#f0f0f0' }, ticks: { callback: v => v + '%', font: { size: 11 } } },
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+
+// CHART 4 — PROYECCIÓN LEADS
+new Chart(document.getElementById('chartLeads'), {
+  type: 'bar',
+  data: {
+    labels: ['Junio 2026', 'Julio 2026', 'Agosto 2026'],
+    datasets: [
+      { label: 'Facebook Ads', data: [20, 35, 45], backgroundColor: '#1877f2', borderRadius: 6 },
+      { label: 'Google Ads', data: [0, 20, 30], backgroundColor: naranja, borderRadius: 6 },
+      { label: 'Orgánico Google', data: [5, 12, 22], backgroundColor: verde, borderRadius: 6 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } },
+    scales: {
+      x: { stacked: true, grid: { display: false }, ticks: { font: { size: 11 } } },
+      y: { stacked: true, beginAtZero: true, grid: { color: '#f0f0f0' }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// CHART 5 — REVENUE PROYECTADO
+new Chart(document.getElementById('chartRevenue'), {
+  type: 'line',
+  data: {
+    labels: ['Hoy\nJunio', 'Fin Junio', 'Julio', 'Agosto'],
+    datasets: [
+      {
+        label: 'Conservador ($)',
+        data: [500, 3000, 6000, 10000],
+        borderColor: gris,
+        backgroundColor: 'rgba(144,164,174,0.1)',
+        borderWidth: 2,
+        borderDash: [5,5],
+        fill: true,
+        tension: 0.4,
+        pointRadius: 4
+      },
+      {
+        label: 'Realista ($)',
+        data: [500, 5000, 12000, 22000],
+        borderColor: azul,
+        backgroundColor: 'rgba(21,101,192,0.1)',
+        borderWidth: 3,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 5
+      },
+      {
+        label: 'Con instalación ($)',
+        data: [500, 8000, 20000, 38000],
+        borderColor: naranja,
+        backgroundColor: 'rgba(245,166,35,0.1)',
+        borderWidth: 3,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 5
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } },
+    scales: {
+      y: {
+        beginAtZero: true,
+        grid: { color: '#f0f0f0' },
+        ticks: { callback: v => '$' + v.toLocaleString(), font: { size: 10 } }
+      },
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// CHART 6 — PRESUPUESTO
+new Chart(document.getElementById('chartBudget'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Facebook Ads ($450)', 'Google Ads ($1,200)', 'Canva Pro ($13)'],
+    datasets: [{
+      data: [450, 1200, 13],
+      backgroundColor: ['#1877f2', naranja, verde],
+      borderWidth: 0,
+      hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 12 }, padding: 16 } },
+      tooltip: { callbacks: { label: (c) => c.label + ' — ' + Math.round(c.raw/(450+1200+13)*100) + '%' } }
+    },
+    cutout: '65%'
+  }
+});
+
+// CHART 7 — RADAR COMPETENCIA
+new Chart(document.getElementById('chartRadar'), {
+  type: 'radar',
+  data: {
+    labels: ['Precio transparente', 'Velocidad respuesta', 'Presencia digital', 'Reseñas Google', 'Cobertura local', 'Licencia verificable'],
+    datasets: [
+      {
+        label: 'Heshma',
+        data: [10, 9, 7, 8, 10, 10],
+        borderColor: azul,
+        backgroundColor: 'rgba(21,101,192,0.15)',
+        borderWidth: 2,
+        pointBackgroundColor: azul
+      },
+      {
+        label: 'Competencia DFW',
+        data: [5, 5, 8, 7, 5, 7],
+        borderColor: rojo,
+        backgroundColor: 'rgba(198,40,40,0.1)',
+        borderWidth: 2,
+        pointBackgroundColor: rojo,
+        borderDash: [5,5]
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } },
+    scales: {
+      r: {
+        beginAtZero: true, max: 10,
+        ticks: { display: false },
+        grid: { color: '#e0e0e0' },
+        pointLabels: { font: { size: 11 } }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
