@@ -1,6 +1,6 @@
 # Excluir todo
 *
 
-# Permitir solo el informe HTML
-!Heshma-Informe-CEO-Junio2026.html
+# Permitir solo los archivos necesarios
+!index.html
 !.gitignore
